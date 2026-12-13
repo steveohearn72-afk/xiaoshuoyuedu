@@ -1,0 +1,60 @@
+朱闌春盡雙姝淚 · 模擬器最終版 — 源代碼包（2026-12-13）
+=====================================================================
+本包為「模擬器 APK 最終版」的完整源代码，可在任意 Android 環境重新構建。
+
+【版本信息】
+- 應用包名：com.yuxiaoming.zhulan.shuangshu.simulator
+- versionCode 20 / versionName 3.1（最新版：書頁翻卷特效升級——雙面紙頁3D翻卷 + 紙紋/卷邊金光/地面投影 + 回目水印 + 按皮膚配色，左右滑動或上一回/下一回按鈕均翻頁，桌面滑鼠亦可拖動翻頁；繼承狀態欄真實進度/封面×貼邊框/深墨皮膚/22回曉曉真聲內嵌/縮放可拖動）
+- 安裝後名稱：朱闌春盡雙姝淚·最終版
+- 可與原閱讀版 APK（com.yuxiaoming.zhulan.shuangshu）同時安裝
+
+【功能一覽】
+- 打開 APK 即顯示手機模擬器界面（真機全屏自適應）
+- 序言/總目錄/本文三頁；封面海報 + 封面1 自動幻燈輪播
+- 支付寶掃碼付款 + 掃碼加好友（全屏二維碼 + 原生掃一掃橋接 + 返回主頁）
+- 懸浮可拖動縮放控件（整塊長按/手柄均可拖拽、位置自動記憶、半透明、可折疊、雙擊/雙指縮放、點百分比復位）
+- 上下/左右透明滾動軸（滾動顯現、停手淡出）+ 滑動位置提示
+- 四卷目錄折疊、上一回/下一回跳轉與折疊
+- 書頁翻卷特效：正文左右滑動（真機）/ 滑鼠左右拖動（桌面）切換上一回下一回，雙面紙頁3D翻卷 + 紙紋纖維 + 卷邊金光 + 地面投影 + 回目浮水印 + 描金提示；按皮膚切換紙頁配色（胭脂暗紅/深墨黑灰/羊皮紙米白）
+- 真簡繁切換、朗讀逐段高亮（默認「曉曉」聲音；APK 與瀏覽器均優先播放隨包內嵌/預生成的曉曉整回真聲音頻，音頻不可用才降級系統 TTS）、皮膚確認套用、落梅特效
+- 狀態欄真實閱讀進度條「已讀 X% · 餘 Y%」（按回號+回內滾動實時計算全書進度）
+- 四款皮膚：深墨（水墨黑灰）/ 羊皮紙 / 胭脂泣血 / 雪夜孤燈；封面大圖關閉 × 貼近卡片邊框（透明黃）
+- banzou 真實伴奏背景音樂（base64 內嵌進 HTML，無外部文件依賴；首頁默認開啟，失敗回退合成音）
+- 古風水墨飛天骨骼動畫（飄带回旋 + 半透明文字 + 描金渲染）
+- 頁眉/頁腳/提示/導航全部按鈕可折疊
+
+【目錄說明】
+- android-simulator/android/   完整 Android Gradle 工程（Capacitor WebView）
+- android-simulator/web/       WebView 載入的 HTML 與圖片資源
+- android-simulator/capacitor.config.json  Capacitor 配置
+- APK手机模拟器.html           模擬器 HTML 源碼（未注入全屏適配）
+- poster.jpg / cover1.png / alipay-qr.jpg / wechat-qr.jpg  封面與二維碼資源
+- bgm.wav  背景伴奏音樂（16kHz，由 banzou.wav 降採樣）
+- bgm_embed.wav / bgm_embed.b64.txt  內嵌用伴奏（8kHz + base64）
+- scripts/gen_phone_simulator.py  模擬器 HTML 生成腳本（源頭，自動注入內嵌伴奏）
+- scripts/convert_bgm.py  伴奏音樂轉換腳本（16kHz）
+- scripts/make_embed_bgm.py  內嵌伴奏生成腳本（8kHz + base64）
+- scripts/jsdom_full_v14.cjs     全量 JSDOM 驗證腳本（85 項，含曉曉音頻回退與音樂默認開啟）
+- scripts/jsdom_toc_v21.cjs      總目錄專項 JSDOM 檢查（16 項：每卷 1/2/3/4 回）
+- scripts/jsdom_*.cjs            各模塊 JSDOM 驗證腳本
+- scripts/pack_apk_audio.py      將 22 回曉曉音頻壓成 16kbps 內嵌 APK 的腳本（首次構建可選，源碼包已附帶壓好的音頻）
+- scripts/jsdom_apk_audio.cjs    APK 真聲朗讀專項驗證（模擬 AndroidBridge）
+
+【重新構建 APK】
+1. 安裝 Android Studio / JDK 17 與 Android SDK
+2. 打開 android-simulator/android/local.properties，修改 sdk.dir 為本機 SDK 路徑
+3. cd android-simulator/android
+4. set JAVA_HOME=<JDK17 路徑>（macOS/Linux: export JAVA_HOME=...）
+5. ./gradlew clean assembleDebug     （務必加 clean，避免增量打包殘留舊資源）
+6. 產物：android/app/build/outputs/apk/debug/app-debug.apk
+
+【重新生成模擬器 HTML】
+python scripts/gen_phone_simulator.py
+生成 APK手机模拟器.html 後，再將其注入全屏適配 CSS 與標題，
+同步到 android-simulator/web/ 與 android/app/src/main/assets/public/ 的
+index.html / simulator.html（詳見構建記錄）。
+
+【排除】
+node_modules（除 @capacitor/android 元信息）、build/.gradle 緩存、日誌。
+
+生成時間：2026-12-13 17:44:35
